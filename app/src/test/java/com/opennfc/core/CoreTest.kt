@@ -2,6 +2,7 @@ package com.opennfc.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,6 +36,48 @@ class MifareLayoutTest {
         assertEquals(16, MifareLayout.blocksInSector(32))
         assertEquals(40, MifareLayout.sectorCountForBlocks(256))
         assertTrue(MifareLayout.isTrailer(143)) // first 4k sector trailer
+    }
+}
+
+class ValueBlockTest {
+    @Test fun decodesValidValueBlock() {
+        // value = 100 (0x64 LE), address = 5
+        val b = Hex.toBytes("64000000" + "9BFFFFFF" + "64000000" + "05FA05FA")
+        val v = ValueBlock.decode(b)!!
+        assertEquals(100, v.value)
+        assertEquals(5, v.address)
+    }
+
+    @Test fun rejectsNonValueBlock() {
+        assertNull(ValueBlock.decode(Hex.toBytes("00112233445566778899AABBCCDDEEFF")))
+    }
+}
+
+class MadTest {
+    @Test fun parsesMad1Aids() {
+        val blocks = arrayOfNulls<ByteArray>(64).toMutableList()
+        // trailer = keyA(6) + access(3: FF0780) + GPB(1) + keyB(6);
+        // GPB = DA(0x80) | MA(0x40) | ADV v1(0x01) = 0xC1
+        blocks[3] = Hex.toBytes("A0A1A2A3A4A5" + "FF0780" + "C1" + "FFFFFFFFFFFF")
+        // block1: crc, info, then sector1 AID stored lo=E1 hi=03 -> "03E1"
+        blocks[1] = Hex.toBytes("0001" + "E103" + "0000".repeat(6))
+        blocks[2] = ByteArray(16)
+        val mad = MifareApplicationDirectory.parse(blocks)!!
+        assertTrue(mad.available)
+        assertEquals(1, mad.version)
+        val s1 = mad.entries.first { it.sector == 1 }
+        assertEquals("03E1", s1.aid)
+        assertEquals("NFC Forum", s1.label)
+    }
+}
+
+class KeyDictionaryTest {
+    @Test fun mergeDedupesAndKeepsValid() {
+        val extra = listOf(Hex.toBytes("FFFFFFFFFFFF"), Hex.toBytes("A1A2A3A4A5A6"))
+        val merged = com.opennfc.nfc.KeyDictionary.merged(extra)
+        // FFFFFFFFFFFF already built-in -> not duplicated; new key added once
+        assertEquals(1, merged.count { Hex.toHex(it) == "A1A2A3A4A5A6" })
+        assertEquals(1, merged.count { Hex.toHex(it) == "FFFFFFFFFFFF" })
     }
 }
 

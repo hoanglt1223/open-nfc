@@ -9,3 +9,13 @@ captures/
 *.apk
 *.keystore
 *.jks
+build.log
+
+# Personal card data captured during device testing — never publish
+plans/**/ui-preview/*.db
+plans/**/ui-preview/*.db-wal
+plans/**/ui-preview/*.db-shm
+plans/**/ui-preview/card_*
+plans/**/ui-preview/*-shot.png
+plans/**/ui-preview/*-shot.jpg
+plans/**/ui-preview/user-shot.*

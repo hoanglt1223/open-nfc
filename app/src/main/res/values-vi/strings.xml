@@ -47,6 +47,11 @@
     <string name="sector_label">Sector %1$d</string>
     <string name="sector_keys_value">A=%1$s  B=%2$s</string>
     <string name="section_dump">Dump</string>
+    <string name="section_mad">MAD — Danh bạ ứng dụng (v%1$d)</string>
+    <string name="mad_entry">Sector %1$d</string>
+    <string name="section_value_blocks">Value block</string>
+    <string name="value_block_entry">Block %1$d</string>
+    <string name="value_block_value">giá trị %1$d, addr %2$d</string>
 
     <!-- Write / Clone -->
     <string name="section_write_tag">Ghi lên thẻ writable</string>
@@ -93,4 +98,14 @@
     <string name="root_failed">Thất bại: %1$s\n%2$s</string>
     <string name="root_restored">Khôi phục: exit %1$d\n%2$s</string>
     <string name="root_no_restore">Không tìm thấy config để khôi phục.</string>
+
+    <!-- Key dictionary -->
+    <string name="section_keystore">Thư viện key</string>
+    <string name="keystore_desc">Nạp file .dic/.keys lớn (Proxmark/Flipper/MCT) để mở thêm nhiều thẻ. Mỗi dòng một key 12 ký tự hex.</string>
+    <string name="keystore_builtin">Key built-in: %1$d</string>
+    <string name="keystore_count">Key tùy chọn: %1$d</string>
+    <string name="btn_import_keys">Nhập file key</string>
+    <string name="btn_clear_keys">Xóa key tùy chọn</string>
+    <string name="keystore_imported">Đã nhập %1$d key</string>
+    <string name="keystore_cleared">Đã xóa key tùy chọn</string>
 </resources>

@@ -48,6 +48,11 @@
     <string name="sector_label">Sector %1$d</string>
     <string name="sector_keys_value">A=%1$s  B=%2$s</string>
     <string name="section_dump">Dump</string>
+    <string name="section_mad">MAD — Application Directory (v%1$d)</string>
+    <string name="mad_entry">Sector %1$d</string>
+    <string name="section_value_blocks">Value blocks</string>
+    <string name="value_block_entry">Block %1$d</string>
+    <string name="value_block_value">value %1$d, addr %2$d</string>
 
     <!-- Write / Clone -->
     <string name="section_write_tag">Write to a writable tag</string>
@@ -94,4 +99,14 @@
     <string name="root_failed">Failed: %1$s\n%2$s</string>
     <string name="root_restored">Restore: exit %1$d\n%2$s</string>
     <string name="root_no_restore">No backup config to restore.</string>
+
+    <!-- Key dictionary -->
+    <string name="section_keystore">Key dictionary</string>
+    <string name="keystore_desc">Load a large .dic/.keys file (Proxmark/Flipper/MCT) to open more cards. One 12-hex key per line.</string>
+    <string name="keystore_builtin">Built-in keys: %1$d</string>
+    <string name="keystore_count">Custom keys: %1$d</string>
+    <string name="btn_import_keys">Import key file</string>
+    <string name="btn_clear_keys">Clear custom keys</string>
+    <string name="keystore_imported">Imported %1$d keys</string>
+    <string name="keystore_cleared">Custom keys cleared</string>
 </resources>

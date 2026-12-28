@@ -19,7 +19,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.opennfc.R
 import com.opennfc.core.Hex
 import com.opennfc.core.MifareAccess
+import com.opennfc.core.MifareApplicationDirectory
 import com.opennfc.core.MifareLayout
+import com.opennfc.core.ValueBlock
 import com.opennfc.di.AppContainer
 import com.opennfc.ui.components.HexDump
 import com.opennfc.ui.components.KeyValueRow
@@ -65,6 +67,26 @@ fun CardDetailScreen(container: AppContainer, cardId: Long, modifier: Modifier =
                             Text("  trailer: ${acc.description}", style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                }
+            }
+        }
+
+        val mad = MifareApplicationDirectory.parse(scanned.blocks)
+        if (mad != null && mad.available && mad.entries.any { it.aid != "0000" }) {
+            SectionCard(stringResource(R.string.section_mad, mad.version)) {
+                mad.entries.filter { it.aid != "0000" }.forEach { e ->
+                    KeyValueRow(stringResource(R.string.mad_entry, e.sector), e.label?.let { "${e.aid} · $it" } ?: e.aid)
+                }
+            }
+        }
+
+        val valueBlocks = scanned.blocks.mapIndexedNotNull { i, b ->
+            b?.let { ValueBlock.decode(it)?.let { v -> i to v } }
+        }
+        if (valueBlocks.isNotEmpty()) {
+            SectionCard(stringResource(R.string.section_value_blocks)) {
+                valueBlocks.forEach { (block, v) ->
+                    KeyValueRow(stringResource(R.string.value_block_entry, block), stringResource(R.string.value_block_value, v.value, v.address))
                 }
             }
         }

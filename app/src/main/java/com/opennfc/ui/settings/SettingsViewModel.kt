@@ -6,6 +6,8 @@ import com.opennfc.R
 import com.opennfc.core.AppDispatchers
 import com.opennfc.core.Hex
 import com.opennfc.core.StringResolver
+import com.opennfc.nfc.CustomKeyStore
+import com.opennfc.nfc.KeyDictionary
 import com.opennfc.nfc.root.UidSpoofModule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +17,28 @@ import kotlinx.coroutines.withContext
 class SettingsViewModel(
     private val dispatchers: AppDispatchers,
     private val strings: StringResolver,
+    private val keyStore: CustomKeyStore,
 ) : ViewModel() {
+
+    val builtinKeyCount = KeyDictionary.DEFAULT.size
+
+    private val _customKeyCount = MutableStateFlow(keyStore.count())
+    val customKeyCount = _customKeyCount.asStateFlow()
+
+    private val _keyMessage = MutableStateFlow<String?>(null)
+    val keyMessage = _keyMessage.asStateFlow()
+
+    fun importKeys(text: String) = viewModelScope.launch {
+        val added = withContext(dispatchers.default) { keyStore.import(text) }
+        _customKeyCount.value = keyStore.count()
+        _keyMessage.value = strings.get(R.string.keystore_imported, added)
+    }
+
+    fun clearKeys() {
+        keyStore.clear()
+        _customKeyCount.value = 0
+        _keyMessage.value = strings.get(R.string.keystore_cleared)
+    }
 
     private val _rootSupported = MutableStateFlow<Boolean?>(null)
     val rootSupported = _rootSupported.asStateFlow()

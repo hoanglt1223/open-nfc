@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -34,12 +37,22 @@ import com.opennfc.ui.containerFactory
 @Composable
 fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = viewModel(
-        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings) },
+        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings, it.customKeyStore) },
     )
+    val context = LocalContext.current
     val rootSupported by vm.rootSupported.collectAsState()
     val log by vm.log.collectAsState()
     val busy by vm.busy.collectAsState()
+    val customKeyCount by vm.customKeyCount.collectAsState()
+    val keyMessage by vm.keyMessage.collectAsState()
     var uid by remember { mutableStateOf("") }
+
+    val importKeys = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uriValue ->
+        if (uriValue != null) {
+            val text = context.contentResolver.openInputStream(uriValue)?.use { it.readBytes().decodeToString() }
+            if (text != null) vm.importKeys(text)
+        }
+    }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -48,6 +61,19 @@ fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
         SectionCard(stringResource(R.string.app_name)) {
             KeyValueRow(stringResource(R.string.label_version), BuildConfig.VERSION_NAME)
             Text(stringResource(R.string.about_desc), style = MaterialTheme.typography.bodySmall)
+        }
+
+        SectionCard(stringResource(R.string.section_keystore)) {
+            Text(stringResource(R.string.keystore_desc), style = MaterialTheme.typography.bodySmall)
+            KeyValueRow(stringResource(R.string.keystore_builtin), vm.builtinKeyCount.toString())
+            KeyValueRow(stringResource(R.string.keystore_count), customKeyCount.toString())
+            Button(onClick = { importKeys.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !busy) {
+                Text(stringResource(R.string.btn_import_keys))
+            }
+            OutlinedButton(onClick = { vm.clearKeys() }, Modifier.fillMaxWidth(), enabled = customKeyCount > 0) {
+                Text(stringResource(R.string.btn_clear_keys))
+            }
+            keyMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
 
         SectionCard(stringResource(R.string.section_root)) {

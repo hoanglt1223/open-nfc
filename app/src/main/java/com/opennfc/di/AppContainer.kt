@@ -6,6 +6,7 @@ import com.opennfc.core.StringResolver
 import com.opennfc.data.AppDatabase
 import com.opennfc.data.CardRepository
 import com.opennfc.data.CardRepositoryImpl
+import com.opennfc.nfc.CustomKeyStore
 import com.opennfc.nfc.NfcCoordinator
 import com.opennfc.nfc.hce.HcePayloadStore
 
@@ -18,5 +19,6 @@ class AppContainer(context: Context) {
     private val database by lazy { AppDatabase.get(appContext) }
     val cardRepository: CardRepository by lazy { CardRepositoryImpl(database.cardDao(), dispatchers) }
     val hcePayloadStore by lazy { HcePayloadStore(appContext) }
-    val nfcCoordinator by lazy { NfcCoordinator(cardRepository, dispatchers) }
+    val customKeyStore by lazy { CustomKeyStore(appContext) }
+    val nfcCoordinator by lazy { NfcCoordinator(cardRepository, customKeyStore, dispatchers) }
 }

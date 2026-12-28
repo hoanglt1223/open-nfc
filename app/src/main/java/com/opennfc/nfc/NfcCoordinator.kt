@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
  */
 class NfcCoordinator(
     private val repository: CardRepository,
+    private val customKeyStore: CustomKeyStore,
     private val dispatchers: AppDispatchers = AppDispatchers(),
 ) {
     sealed interface Mode {
@@ -55,7 +56,7 @@ class NfcCoordinator(
     private suspend fun handle(tag: Tag) {
         when (val mode = _mode.value) {
             is Mode.Scan -> {
-                val card = NfcReader.read(tag)
+                val card = NfcReader.read(tag, KeyDictionary.merged(customKeyStore.keys()))
                 _lastScan.value = card
                 _events.emit(Event.Scanned(card))
             }
