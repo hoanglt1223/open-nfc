@@ -42,6 +42,7 @@ fun CardListScreen(
     container: AppContainer,
     onOpenDetail: (Long) -> Unit,
     onWrite: (Long) -> Unit,
+    onCompare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val vm: CardListViewModel = viewModel(
@@ -74,7 +75,10 @@ fun CardListScreen(
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.cards_title, cards.size), style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(onClick = { openDoc.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.btn_import)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (cards.size >= 2) OutlinedButton(onClick = onCompare) { Text(stringResource(R.string.btn_compare)) }
+                OutlinedButton(onClick = { openDoc.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.btn_import)) }
+            }
         }
         message?.let { StatusBanner(it); androidx.compose.runtime.LaunchedEffect(it) { vm.clearMessage() } }
 

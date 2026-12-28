@@ -127,6 +127,13 @@ private fun ScanResult(card: ScannedCard, onSave: (String) -> Unit) {
             val opened = card.sectorKeys.count { it.first != null || it.second != null }
             KeyValueRow(stringResource(R.string.label_sectors_opened), stringResource(R.string.sectors_value, opened, card.sectorCount, card.sizeBytes))
         }
+        card.manufacturer?.let { KeyValueRow(stringResource(R.string.label_manufacturer), it) }
+        card.chipModel?.let { KeyValueRow(stringResource(R.string.label_chip), it) }
+        card.ndefWritable?.let { w ->
+            val label = stringResource(if (w) R.string.writable_yes else R.string.writable_no)
+            KeyValueRow(stringResource(R.string.label_ndef), stringResource(R.string.ndef_capacity, card.ndefCurrentSize, card.ndefMaxSize, label))
+        }
+        card.ndefRecords.forEach { KeyValueRow(it.kind, it.value) }
         OutlinedTextField(
             value = label, onValueChange = { label = it },
             label = { Text(stringResource(R.string.field_card_name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,

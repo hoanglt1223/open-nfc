@@ -108,4 +108,56 @@
     <string name="btn_clear_keys">Xóa key tùy chọn</string>
     <string name="keystore_imported">Đã nhập %1$d key</string>
     <string name="keystore_cleared">Đã xóa key tùy chọn</string>
+
+    <!-- Tag info -->
+    <string name="label_manufacturer">Nhà sản xuất</string>
+    <string name="label_chip">Chip</string>
+    <string name="label_ndef">NDEF</string>
+    <string name="ndef_capacity">%1$d/%2$d B, %3$s</string>
+    <string name="writable_yes">ghi được</string>
+    <string name="writable_no">chỉ đọc</string>
+    <string name="section_ndef_read">Bản ghi NDEF</string>
+
+    <!-- NDEF tab -->
+    <string name="tab_ndef">NDEF</string>
+    <string name="ndef_read_hint">Chạm thẻ để đọc bản ghi NDEF; soạn bản ghi bên dưới để ghi.</string>
+    <string name="ndef_none">Chưa đọc được NDEF nào.</string>
+    <string name="ndef_write_title">Ghi NDEF</string>
+    <string name="ndef_type">Loại bản ghi</string>
+    <string name="ndef_add">Thêm bản ghi</string>
+    <string name="ndef_staged">Bản ghi sẽ ghi (%1$d)</string>
+    <string name="ndef_write_btn">Ghi lên thẻ</string>
+    <string name="ndef_clear">Xóa danh sách</string>
+    <string name="ndef_tap">Chạm thẻ trắng để ghi NDEF…</string>
+    <string name="field_url">URL (https://…)</string>
+    <string name="field_phone">Số điện thoại</string>
+    <string name="field_email">Địa chỉ email</string>
+    <string name="field_subject">Tiêu đề</string>
+    <string name="field_body">Nội dung</string>
+    <string name="field_sms_number">Số nhận SMS</string>
+    <string name="field_message">Tin nhắn</string>
+    <string name="field_ssid">Tên wifi (SSID)</string>
+    <string name="field_wifi_pass">Mật khẩu wifi</string>
+    <string name="field_contact_name">Tên</string>
+    <string name="field_app_pkg">Package name (vd com.example.app)</string>
+
+    <!-- NTAG protect -->
+    <string name="section_ntag">Bảo vệ NTAG — CẨN TRỌNG</string>
+    <string name="ntag_desc">Đặt mật khẩu 4 byte cho NTAG213/215/216, hoặc làm thẻ chỉ-đọc vĩnh viễn.</string>
+    <string name="ntag_warn">Ghi sai config có thể hỏng thẻ. Làm chỉ-đọc là vĩnh viễn, không hoàn tác được.</string>
+    <string name="field_ntag_pwd">Mật khẩu (8 hex, vd FFFFFFFF)</string>
+    <string name="ntag_readprotect">Bắt mật khẩu cả khi đọc</string>
+    <string name="ntag_set_pwd">Đặt mật khẩu</string>
+    <string name="ntag_readonly">Làm thẻ chỉ-đọc (vĩnh viễn)</string>
+    <string name="ntag_tap">Chạm thẻ NTAG để áp dụng…</string>
+
+    <!-- Compare -->
+    <string name="btn_compare">So sánh 2 thẻ</string>
+    <string name="compare_title">So sánh dump</string>
+    <string name="compare_pick_a">Thẻ A</string>
+    <string name="compare_pick_b">Thẻ B</string>
+    <string name="compare_identical">Hai bản dump giống hệt nhau.</string>
+    <string name="compare_summary">%1$d block đổi, %2$d byte.</string>
+    <string name="compare_pick_hint">Chọn hai thẻ đã lưu để so sánh.</string>
+    <string name="compare_block">Block %1$d</string>
 </resources>

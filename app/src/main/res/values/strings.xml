@@ -109,4 +109,56 @@
     <string name="btn_clear_keys">Clear custom keys</string>
     <string name="keystore_imported">Imported %1$d keys</string>
     <string name="keystore_cleared">Custom keys cleared</string>
+
+    <!-- Tag info -->
+    <string name="label_manufacturer">Manufacturer</string>
+    <string name="label_chip">Chip</string>
+    <string name="label_ndef">NDEF</string>
+    <string name="ndef_capacity">%1$d/%2$d B, %3$s</string>
+    <string name="writable_yes">writable</string>
+    <string name="writable_no">read-only</string>
+    <string name="section_ndef_read">NDEF records</string>
+
+    <!-- NDEF tab -->
+    <string name="tab_ndef">NDEF</string>
+    <string name="ndef_read_hint">Tap a tag to read its NDEF records; build records below to write.</string>
+    <string name="ndef_none">No NDEF read yet.</string>
+    <string name="ndef_write_title">Write NDEF</string>
+    <string name="ndef_type">Record type</string>
+    <string name="ndef_add">Add record</string>
+    <string name="ndef_staged">Records to write (%1$d)</string>
+    <string name="ndef_write_btn">Write to tag</string>
+    <string name="ndef_clear">Clear</string>
+    <string name="ndef_tap">Tap a writable tag to write NDEF…</string>
+    <string name="field_url">URL (https://…)</string>
+    <string name="field_phone">Phone number</string>
+    <string name="field_email">Email address</string>
+    <string name="field_subject">Subject</string>
+    <string name="field_body">Body</string>
+    <string name="field_sms_number">SMS to number</string>
+    <string name="field_message">Message</string>
+    <string name="field_ssid">Wifi name (SSID)</string>
+    <string name="field_wifi_pass">Wifi password</string>
+    <string name="field_contact_name">Name</string>
+    <string name="field_app_pkg">Package name (e.g. com.example.app)</string>
+
+    <!-- NTAG protect -->
+    <string name="section_ntag">NTAG protection — CAUTION</string>
+    <string name="ntag_desc">Set a 4-byte password on NTAG213/215/216, or make the tag permanently read-only.</string>
+    <string name="ntag_warn">Writing config can brick a tag. Making it read-only is permanent and cannot be undone.</string>
+    <string name="field_ntag_pwd">Password (8 hex, e.g. FFFFFFFF)</string>
+    <string name="ntag_readprotect">Require password to read too</string>
+    <string name="ntag_set_pwd">Set password</string>
+    <string name="ntag_readonly">Make read-only (permanent)</string>
+    <string name="ntag_tap">Tap an NTAG to apply…</string>
+
+    <!-- Compare -->
+    <string name="btn_compare">Compare two cards</string>
+    <string name="compare_title">Compare dumps</string>
+    <string name="compare_pick_a">Card A</string>
+    <string name="compare_pick_b">Card B</string>
+    <string name="compare_identical">The two dumps are identical.</string>
+    <string name="compare_summary">%1$d blocks changed, %2$d bytes.</string>
+    <string name="compare_pick_hint">Pick two saved cards to compare.</string>
+    <string name="compare_block">Block %1$d</string>
 </resources>

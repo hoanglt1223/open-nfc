@@ -71,6 +71,38 @@ class MadTest {
     }
 }
 
+class TagIdentityTest {
+    @Test fun manufacturerFromUid() {
+        assertEquals("NXP Semiconductors", TagIdentity.manufacturer(Hex.toBytes("04A2B1C3")))
+        assertNull(TagIdentity.manufacturer(Hex.toBytes("FFA2B1C3")))
+    }
+
+    @Test fun modelFromSakAndVersion() {
+        assertEquals("MIFARE Classic 1K", TagIdentity.model(0x08, null, null))
+        assertEquals("MIFARE Classic 4K", TagIdentity.model(0x18, null, null))
+        // GET_VERSION: header,vendor,productType=04(NTAG),subtype,major,minor,storage=11(215),protocol
+        val v = Hex.toBytes("0004040201001103")
+        assertEquals("NTAG215", TagIdentity.model(0x00, null, v))
+    }
+}
+
+class DumpDiffTest {
+    @Test fun detectsChangedBytes() {
+        val a = listOf(Hex.toBytes("00112233"), Hex.toBytes("AABBCCDD"))
+        val b = listOf(Hex.toBytes("00112233"), Hex.toBytes("AABB99DD"))
+        val r = DumpDiff.compare(a, b)
+        assertEquals(1, r.changedBlocks)
+        assertEquals(1, r.diffs.size)
+        assertEquals(1, r.diffs[0].block)
+        assertEquals(listOf(2), r.diffs[0].changedBytes)
+    }
+
+    @Test fun identicalDumps() {
+        val a = listOf(Hex.toBytes("00112233"))
+        assertTrue(DumpDiff.compare(a, a).identical)
+    }
+}
+
 class KeyDictionaryTest {
     @Test fun mergeDedupesAndKeepsValid() {
         val extra = listOf(Hex.toBytes("FFFFFFFFFFFF"), Hex.toBytes("A1A2A3A4A5A6"))

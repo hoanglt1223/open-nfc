@@ -26,12 +26,17 @@ class NfcCoordinator(
         data object Scan : Mode
         data class WriteTag(val cardId: Long) : Mode
         data class CloneMagic(val cardId: Long) : Mode
+        data class WriteNdef(val message: android.nfc.NdefMessage) : Mode
+        data class SetPassword(val password: ByteArray, val pack: ByteArray, val readProtect: Boolean) : Mode
+        data object MakeReadOnly : Mode
     }
 
     sealed interface Event {
         data class Scanned(val card: ScannedCard) : Event
         data class Written(val result: TagWriter.Result) : Event
         data class Cloned(val result: MagicCardWriter.Result) : Event
+        data class NdefWritten(val result: NdefWriter.Result) : Event
+        data class Protected(val result: NtagProtector.Result) : Event
         data class Error(val message: String) : Event
     }
 
@@ -70,6 +75,9 @@ class NfcCoordinator(
                     ?: return _events.emit(Event.Error("Saved card not found"))
                 _events.emit(Event.Cloned(MagicCardWriter.clone(tag, card)))
             }
+            is Mode.WriteNdef -> _events.emit(Event.NdefWritten(NdefWriter.write(tag, mode.message)))
+            is Mode.SetPassword -> _events.emit(Event.Protected(NtagProtector.setPassword(tag, mode.password, mode.pack, mode.readProtect)))
+            is Mode.MakeReadOnly -> _events.emit(Event.Protected(NtagProtector.makeReadOnly(tag)))
         }
     }
 }

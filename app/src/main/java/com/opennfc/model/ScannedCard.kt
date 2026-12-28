@@ -18,6 +18,12 @@ data class ScannedCard(
     val blocks: List<ByteArray?> = emptyList(),
     /** Recovered keys per sector: Pair(keyA, keyB), null when unknown. */
     val sectorKeys: List<Pair<ByteArray?, ByteArray?>> = emptyList(),
+    val manufacturer: String? = null,
+    val chipModel: String? = null,
+    val ndefRecords: List<com.opennfc.model.ParsedNdefRecord> = emptyList(),
+    val ndefWritable: Boolean? = null,
+    val ndefMaxSize: Int = 0,
+    val ndefCurrentSize: Int = 0,
     val scannedAt: Long = System.currentTimeMillis(),
 ) {
     val uidHex: String get() = uid.toHex()

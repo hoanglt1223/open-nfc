@@ -21,6 +21,7 @@ import com.opennfc.core.Hex
 import com.opennfc.core.MifareAccess
 import com.opennfc.core.MifareApplicationDirectory
 import com.opennfc.core.MifareLayout
+import com.opennfc.core.TagIdentity
 import com.opennfc.core.ValueBlock
 import com.opennfc.di.AppContainer
 import com.opennfc.ui.components.HexDump
@@ -51,6 +52,8 @@ fun CardDetailScreen(container: AppContainer, cardId: Long, modifier: Modifier =
             KeyValueRow(stringResource(R.string.label_tech), card.technologies)
             card.sak?.let { KeyValueRow("SAK", "%02X".format(it)) }
             card.atqaHex?.let { KeyValueRow(stringResource(R.string.label_atqa), it) }
+            TagIdentity.manufacturer(scanned.uid)?.let { KeyValueRow(stringResource(R.string.label_manufacturer), it) }
+            TagIdentity.model(scanned.sak, scanned.atqa, null)?.let { KeyValueRow(stringResource(R.string.label_chip), it) }
             if (card.sectorCount > 0) KeyValueRow(stringResource(R.string.label_size), stringResource(R.string.size_value, card.sectorCount, card.sizeBytes))
         }
 

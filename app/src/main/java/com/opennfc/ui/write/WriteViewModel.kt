@@ -40,7 +40,7 @@ class WriteViewModel(
                         Status(strings.get(R.string.clone_result, method, state, message), isError = !success)
                     }
                     is NfcCoordinator.Event.Error -> _status.value = Status(strings.get(R.string.error_prefix, event.message), isError = true)
-                    is NfcCoordinator.Event.Scanned -> Unit
+                    else -> Unit
                 }
             }
         }

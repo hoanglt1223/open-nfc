@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Contactless
 import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
@@ -29,8 +30,10 @@ import androidx.navigation.navArgument
 import com.opennfc.R
 import com.opennfc.di.AppContainer
 import com.opennfc.ui.cards.CardListScreen
+import com.opennfc.ui.compare.CompareScreen
 import com.opennfc.ui.detail.CardDetailScreen
 import com.opennfc.ui.hce.HceScreen
+import com.opennfc.ui.ndef.NdefScreen
 import com.opennfc.ui.scan.ScanScreen
 import com.opennfc.ui.settings.SettingsScreen
 import com.opennfc.ui.write.WriteScreen
@@ -40,6 +43,7 @@ private data class Tab(val route: String, val labelRes: Int, val icon: ImageVect
 private val TABS = listOf(
     Tab(Routes.SCAN, R.string.tab_scan, Icons.Filled.Contactless),
     Tab(Routes.CARDS, R.string.tab_cards, Icons.Filled.CreditCard),
+    Tab(Routes.NDEF, R.string.tab_ndef, Icons.Filled.Edit),
     Tab(Routes.HCE, R.string.tab_hce, Icons.Filled.Wifi),
     Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings),
 )
@@ -81,8 +85,11 @@ fun OpenNfcNavHost(container: AppContainer, nfcAvailable: Boolean) {
                     container,
                     onOpenDetail = { navController.navigate(Routes.detail(it)) },
                     onWrite = { navController.navigate(Routes.write(it)) },
+                    onCompare = { navController.navigate(Routes.COMPARE) },
                 )
             }
+            composable(Routes.NDEF) { NdefScreen(container) }
+            composable(Routes.COMPARE) { CompareScreen(container) }
             composable(Routes.HCE) { HceScreen(container) }
             composable(Routes.SETTINGS) { SettingsScreen(container) }
             composable(
