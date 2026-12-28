@@ -1,0 +1,14 @@
+open-nfc doc, giai ma, sao luu va nhan ban cac loai the NFC 13.56MHz: the cu dan, the thang may, khoa cua thong minh.
+
+Tinh nang:
+* Quet va giai ma ISO 14443-A/B, ISO-DEP (Type 4 / DESFire), ISO 15693, FeliCa.
+* Do key MIFARE Classic bang bo key dung san va file .dic/.keys nap them, doc full dump, giai access bits, MAD va value block.
+* Doc page MIFARE Ultralight va NTAG.
+* Thu vien the voi xuat/nhap JSON, MCT, nhi phan.
+* Ghi len the writable va nhan ban UID kem du lieu ra the magic.
+* Gia lap NDEF Type-4 (HCE).
+* Giao dien Material 3 tieng Viet va English.
+
+Luu y: chi dung tren the cua chinh ban hoac the ban duoc phep kiem thu. Sao chep the khong thuoc quyen cua ban co the vi pham phap luat. Day la cong cu hoc tap va sao luu.
+
+Dien thoai khong doc duoc the 125kHz, va Android khong cho app dat UID khi gia lap, nen muon nhan ban the theo UID thi phai ghi ra the magic vat ly, dieu ma app nay ho tro.

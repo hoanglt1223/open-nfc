@@ -9,6 +9,7 @@ captures/
 *.apk
 *.keystore
 *.jks
+keystore.properties
 build.log
 
 # Personal card data captured during device testing — never publish

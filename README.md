@@ -1,8 +1,16 @@
 # open-nfc
 
+![open-nfc](site/og-cover.png)
+
+[![Android CI](https://github.com/hoanglt1223/open-nfc/actions/workflows/android.yml/badge.svg)](https://github.com/hoanglt1223/open-nfc/actions/workflows/android.yml)
+[![Release](https://img.shields.io/github/v/release/hoanglt1223/open-nfc)](https://github.com/hoanglt1223/open-nfc/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Open-source Android tool to read, decode, back up, write and emulate 13.56 MHz
-NFC cards — the kind used as resident, elevator and smart-lock cards. Built with
-Kotlin + Jetpack Compose.
+NFC cards, the kind used as resident, elevator and smart-lock cards. Built with
+Kotlin and Jetpack Compose.
+
+**Website:** [nfc.hoangha.shop](https://nfc.hoangha.shop) · **Download:** [latest release](https://github.com/hoanglt1223/open-nfc/releases/latest)
 
 > **Use it on cards you own or are authorised to test.** Cloning access cards you
 > do not control may be illegal where you live. This is a learning and

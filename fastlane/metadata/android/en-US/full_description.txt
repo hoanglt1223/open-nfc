@@ -1,0 +1,14 @@
+open-nfc reads, decodes, backs up and clones 13.56MHz NFC cards: the kind used as resident, elevator and smart-lock cards.
+
+Features:
+* Scan and decode ISO 14443-A/B, ISO-DEP (Type 4 / DESFire), ISO 15693 and FeliCa.
+* MIFARE Classic dictionary key recovery with built-in keys and importable .dic/.keys files, full dump, access-bit decoding, MAD and value-block parsing.
+* MIFARE Ultralight and NTAG page read.
+* Card library with JSON, MCT and raw binary export and import.
+* Write to writable tags and clone UID plus data to magic cards.
+* Type-4 NDEF emulation (HCE).
+* Material 3 interface in Vietnamese and English.
+
+Note: use it on cards you own or are authorised to test. Cloning access cards you do not control may be illegal where you live. This is a learning and backup tool, in the spirit of MIFARE Classic Tool and NFC Tools.
+
+A phone cannot read 125kHz low-frequency cards, and Android does not let an app set the emulated UID, so cloning a UID-based card means writing a physical magic card, which this app supports.

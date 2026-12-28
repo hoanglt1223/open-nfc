@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +8,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+
+// Release signing: local keystore.properties (gitignored) or CI env vars.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+fun signCfg(prop: String, env: String): String? = keystoreProps.getProperty(prop) ?: System.getenv(env)
+val hasReleaseSigning = signCfg("storeFile", "ANDROID_KEYSTORE_FILE") != null
 
 android {
     namespace = "com.opennfc"
@@ -19,6 +30,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = file(signCfg("storeFile", "ANDROID_KEYSTORE_FILE")!!)
+                storePassword = signCfg("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = signCfg("keyAlias", "ANDROID_KEY_ALIAS")
+                keyPassword = signCfg("keyPassword", "ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -26,6 +48,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 
