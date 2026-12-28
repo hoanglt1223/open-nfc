@@ -1,13 +1,26 @@
 package com.opennfc.ui.scan
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Contactless
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -19,8 +32,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.opennfc.R
@@ -32,6 +49,7 @@ import com.opennfc.ui.components.KeyValueRow
 import com.opennfc.ui.components.SectionCard
 import com.opennfc.ui.components.StatusBanner
 import com.opennfc.ui.containerFactory
+import kotlinx.coroutines.delay
 
 @Composable
 fun ScanScreen(container: AppContainer, nfcAvailable: Boolean, modifier: Modifier = Modifier) {
@@ -41,19 +59,56 @@ fun ScanScreen(container: AppContainer, nfcAvailable: Boolean, modifier: Modifie
     LaunchedEffect(Unit) { vm.activate() }
 
     val card by vm.lastScan.collectAsState()
-    val message by vm.message.collectAsState()
+    val banner by vm.banner.collectAsState()
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!nfcAvailable) StatusBanner(stringResource(R.string.no_nfc), isError = true)
-        else Text(stringResource(R.string.scan_hint), style = MaterialTheme.typography.bodyMedium)
 
-        message?.let { StatusBanner(it); LaunchedEffect(it) { vm.clearMessage() } }
+        banner?.let {
+            StatusBanner(it.text, isError = it.isError)
+            LaunchedEffect(it) { delay(3000); vm.clearBanner() }
+        }
 
-        card?.let { ScanResult(it, onSave = { label -> vm.save(it, label) }) }
-            ?: SectionCard(stringResource(R.string.scan_empty_title)) { Text(stringResource(R.string.scan_empty_body)) }
+        if (card == null) {
+            ScanPrompt(nfcAvailable)
+        } else {
+            AnimatedVisibility(visible = true, enter = fadeIn() + expandVertically()) {
+                ScanResult(card!!, onSave = { label -> vm.save(card!!, label) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScanPrompt(nfcAvailable: Boolean) {
+    val pulse = rememberInfiniteTransition(label = "pulse")
+    val a by pulse.animateFloat(
+        initialValue = 0.35f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "alpha",
+    )
+    val s by pulse.animateFloat(
+        initialValue = 0.9f, targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "scale",
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(top = 60.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.size(96.dp).alpha(if (nfcAvailable) a else 0.3f).scale(if (nfcAvailable) s else 1f)) {
+            Icon(
+                Icons.Filled.Contactless, contentDescription = null,
+                modifier = Modifier.fillMaxSize(), tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            stringResource(if (nfcAvailable) R.string.scan_hint else R.string.no_nfc),
+            style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

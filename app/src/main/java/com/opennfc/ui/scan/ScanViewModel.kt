@@ -17,19 +17,31 @@ class ScanViewModel(
     private val strings: StringResolver,
 ) : ViewModel() {
 
+    data class Banner(val text: String, val isError: Boolean = false)
+
     val lastScan = coordinator.lastScan
 
-    private val _message = MutableStateFlow<String?>(null)
-    val message = _message.asStateFlow()
+    private val _banner = MutableStateFlow<Banner?>(null)
+    val banner = _banner.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            coordinator.events.collect { event ->
+                if (event is NfcCoordinator.Event.Error) {
+                    _banner.value = Banner(strings.get(R.string.error_prefix, event.message), isError = true)
+                }
+            }
+        }
+    }
 
     fun activate() = coordinator.setMode(NfcCoordinator.Mode.Scan)
 
     fun save(card: ScannedCard, label: String) {
         viewModelScope.launch {
             val id = repository.save(card, label)
-            _message.value = strings.get(R.string.saved_msg, id)
+            _banner.value = Banner(strings.get(R.string.saved_msg, id))
         }
     }
 
-    fun clearMessage() { _message.value = null }
+    fun clearBanner() { _banner.value = null }
 }

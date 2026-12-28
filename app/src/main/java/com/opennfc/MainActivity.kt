@@ -1,11 +1,13 @@
 package com.opennfc
 
-import android.app.PendingIntent
-import android.content.Intent
+import android.content.Context
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,7 +15,7 @@ import com.opennfc.nfc.NfcCoordinator
 import com.opennfc.ui.nav.OpenNfcNavHost
 import com.opennfc.ui.theme.OpenNfcTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
     private val coordinator: NfcCoordinator get() = (application as OpenNfcApp).container.nfcCoordinator
     private var nfcAdapter: NfcAdapter? = null
@@ -30,41 +32,34 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
-        handleIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
-        enableForegroundDispatch()
+        // Reader mode is more reliable than foreground dispatch: it wins over the
+        // system handler, skips platform sounds, and delivers tags on a worker thread.
+        val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+            NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V or
+            NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK or NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS
+        runCatching { nfcAdapter?.enableReaderMode(this, this, flags, null) }
     }
 
     override fun onPause() {
         super.onPause()
-        nfcAdapter?.disableForegroundDispatch(this)
+        runCatching { nfcAdapter?.disableReaderMode(this) }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handleIntent(intent)
+    override fun onTagDiscovered(tag: Tag) {
+        vibrate()
+        coordinator.onTag(tag)
     }
 
-    private fun enableForegroundDispatch() {
-        val adapter = nfcAdapter ?: return
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            PendingIntent.FLAG_MUTABLE else 0
-        val pi = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            flags,
-        )
-        runCatching { adapter.enableForegroundDispatch(this, pi, null, null) }
-    }
-
-    private fun handleIntent(intent: Intent?) {
-        intent ?: return
-        val tag: Tag? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            intent.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
-        else @Suppress("DEPRECATION") intent.getParcelableExtra(NfcAdapter.EXTRA_TAG)
-        tag?.let { coordinator.onTag(it) }
+    private fun vibrate() {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        runCatching { vibrator?.vibrate(VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE)) }
     }
 }
