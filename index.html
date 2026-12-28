@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>open-nfc — Đọc, backup & clone thẻ NFC trên Android</title>
+<meta name="description" content="Công cụ Android mã nguồn mở: đọc, giải mã, backup và clone thẻ NFC 13.56MHz — thẻ cư dân, thang máy, khóa cửa. Kotlin + Jetpack Compose.">
+<meta property="og:title" content="open-nfc">
+<meta property="og:description" content="Đọc / giải mã / backup / clone thẻ NFC 13.56MHz trên Android. Mã nguồn mở.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0a0f0d; --surf:#141b18; --surf2:#1c2521; --on:#e6ece9; --dim:#9fb0aa;
+    --primary:#5bd6a7; --primary-d:#2fae82; --on-primary:#00251a; --outline:#2b3631;
+    --err:#ff9d94; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--on);font-family:system-ui,'Segoe UI',Roboto,sans-serif;line-height:1.6}
+  a{color:var(--primary);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .btn{display:inline-block;background:var(--primary);color:var(--on-primary);padding:13px 24px;border-radius:30px;font-weight:700;font-size:15px;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--outline)}
+  nav{position:sticky;top:0;background:rgba(10,15,13,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--outline);z-index:10}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  nav .logo{font-weight:800;font-size:19px;letter-spacing:.3px}
+  nav .logo span{color:var(--primary)}
+  nav .links a{margin-left:22px;color:var(--dim);font-size:14px;font-weight:500}
+  nav .links a:hover{color:var(--on)}
+
+  header{padding:90px 0 70px;text-align:center;background:radial-gradient(900px 420px at 50% -10%,rgba(91,214,167,.16),transparent 70%)}
+  header h1{font-size:clamp(34px,6vw,60px);font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  header h1 .g{background:linear-gradient(90deg,#5bd6a7,#7ff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p.sub{font-size:clamp(16px,2.4vw,21px);color:var(--dim);max-width:640px;margin:20px auto 0}
+  header .cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .pill{display:inline-block;margin-bottom:22px;padding:6px 14px;border:1px solid var(--outline);border-radius:30px;font-size:13px;color:var(--dim)}
+  .pill b{color:var(--primary)}
+
+  section{padding:60px 0}
+  h2{font-size:clamp(24px,3.6vw,34px);font-weight:800;text-align:center;margin-bottom:10px}
+  .lead{text-align:center;color:var(--dim);max-width:620px;margin:0 auto 40px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--surf);border:1px solid var(--outline);border-radius:18px;padding:24px}
+  .card .ic{font-size:26px;margin-bottom:10px}
+  .card h3{font-size:17px;margin-bottom:6px}
+  .card p{color:var(--dim);font-size:14.5px}
+
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;background:var(--surf);border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--outline)}
+  th{background:var(--surf2);color:var(--dim);font-weight:600}
+  td.y{color:var(--primary);font-weight:700}
+  td.n{color:var(--err);font-weight:700}
+
+  .phone{width:260px;margin:0 auto;background:#0d1210;border:1px solid var(--outline);border-radius:26px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .phone .top{background:var(--surf);padding:14px 16px;font-weight:700}
+  .phone .b{padding:14px;display:flex;flex-direction:column;gap:10px}
+  .phone .mc{background:var(--surf);border-radius:14px;padding:13px}
+  .phone .mc h4{font-size:14px;margin-bottom:8px}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;margin:2px 0}
+  .kv .k{color:var(--dim)} .kv .v{font-family:var(--mono)}
+  .mbtn{background:var(--primary);color:var(--on-primary);text-align:center;border-radius:18px;padding:9px;font-size:13px;font-weight:700;margin-top:8px}
+  .phone .nav{display:flex;border-top:1px solid var(--outline);background:var(--surf)}
+  .phone .nav div{flex:1;text-align:center;font-size:10px;color:var(--dim);padding:8px 0}
+  .phone .nav div.on{color:var(--primary)}
+
+  .warn{background:var(--surf2);border:1px solid var(--outline);border-left:3px solid var(--err);border-radius:12px;padding:16px 18px;color:var(--dim);font-size:14.5px;max-width:760px;margin:0 auto}
+  .warn b{color:var(--on)}
+  .steps{counter-reset:s;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .steps li{list-style:none;display:flex;gap:14px;align-items:flex-start}
+  .steps li::before{counter-increment:s;content:counter(s);flex:0 0 30px;height:30px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:800;display:grid;place-items:center}
+  .steps b{color:var(--on)} .steps span{color:var(--dim);font-size:14.5px}
+
+  footer{border-top:1px solid var(--outline);padding:34px 0;text-align:center;color:var(--dim);font-size:13.5px}
+  code{font-family:var(--mono);background:var(--surf2);padding:2px 6px;border-radius:5px;color:var(--primary)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="logo">open<span>-nfc</span></div>
+  <div class="links">
+    <a href="#features">Tính năng</a>
+    <a href="#limits">Giới hạn</a>
+    <a href="#start">Bắt đầu</a>
+    <a href="https://github.com/hoanglt1223/open-nfc">GitHub</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="pill"><b>Mã nguồn mở</b> · Android · Kotlin + Compose</span>
+  <h1>Đọc, backup &amp; clone<br><span class="g">thẻ NFC</span> trên điện thoại</h1>
+  <p class="sub">Công cụ Android cho thẻ 13.56MHz — thẻ cư dân, thang máy, khóa cửa thông minh. Giải mã MIFARE Classic, backup dump, ghi ra thẻ magic.</p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/hoanglt1223/open-nfc/releases/latest">Tải APK</a>
+    <a class="btn ghost" href="https://github.com/hoanglt1223/open-nfc">Xem mã nguồn</a>
+  </div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <h2>Làm được gì</h2>
+  <p class="lead">Đầy đủ vòng đời một chiếc thẻ HF: đọc → giải mã → lưu → xuất → ghi lại.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">📡</div><h3>Quét &amp; giải mã</h3><p>ISO 14443-A/B, ISO-DEP (Type 4/DESFire), ISO 15693, FeliCa. Hiện UID, SAK, ATQA, tech.</p></div>
+    <div class="card"><div class="ic">🔑</div><h3>MIFARE Classic</h3><p>Dò key bằng dictionary dựng sẵn + nạp file <code>.dic/.keys</code> lớn (Proxmark/Flipper/MCT). Đọc full dump, giải access bits, MAD, value block.</p></div>
+    <div class="card"><div class="ic">💾</div><h3>Backup &amp; Export</h3><p>Lưu thư viện thẻ, xuất/nhập <code>.json</code>, <code>.mct</code>, <code>.bin</code>. Tương thích MIFARE Classic Tool.</p></div>
+    <div class="card"><div class="ic">🧲</div><h3>Ghi &amp; Clone</h3><p>Ghi lên thẻ writable, hoặc clone cả UID ra thẻ magic gen2 (tin cậy) / gen1a (best-effort).</p></div>
+    <div class="card"><div class="ic">📶</div><h3>HCE Type-4</h3><p>Giả lập thẻ NDEF Type-4 ngay từ điện thoại.</p></div>
+    <div class="card"><div class="ic">🌐</div><h3>Song ngữ</h3><p>Giao diện Material 3, tiếng Việt &amp; English tự theo máy.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div>
+    <h2 style="text-align:left">Giao diện gọn, thông tin đủ</h2>
+    <p style="color:var(--dim);margin-top:10px">Chạm thẻ là ra ngay loại thẻ, UID, số sector mở được và toàn bộ dump. Lưu một chạm, xuất backup, hay chuyển sang clone — tất cả trong 4 tab.</p>
+    <p style="margin-top:16px"><a class="btn ghost" href="https://html-pages-five.vercel.app/open-nfc-ui/">Xem full 6 màn →</a></p>
+  </div>
+  <div class="phone">
+    <div class="top">open-nfc</div>
+    <div class="b">
+      <div class="mc"><h4>MIFARE Classic</h4>
+        <div class="kv"><span class="k">UID</span><span class="v">04:A2:B1:C3</span></div>
+        <div class="kv"><span class="k">SAK / ATQA</span><span class="v">08 / 0400</span></div>
+        <div class="kv"><span class="k">Sector mở được</span><span class="v">16/16 (1024B)</span></div>
+        <div class="mbtn">Lưu thẻ</div>
+      </div>
+    </div>
+    <div class="nav"><div class="on">Quét</div><div>Thẻ</div><div>HCE</div><div>Cài đặt</div></div>
+  </div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <h2>Điện thoại làm được tới đâu</h2>
+  <p class="lead">Thành thật về giới hạn phần cứng — để bạn không kỳ vọng sai.</p>
+  <table>
+    <tr><th>Khả năng</th><th>Được?</th><th>Ghi chú</th></tr>
+    <tr><td>Đọc thẻ HF 13.56MHz</td><td class="y">Có</td><td>UID luôn được; data MIFARE cần key</td></tr>
+    <tr><td>Đọc thẻ LF 125kHz (EM4100, HID)</td><td class="n">Không</td><td>Điện thoại không có phần cứng LF</td></tr>
+    <tr><td>Backup / export dump</td><td class="y">Có</td><td>.json / .mct / .bin</td></tr>
+    <tr><td>Clone ra thẻ magic</td><td class="y">Có</td><td>gen2 tin cậy, gen1a best-effort</td></tr>
+    <tr><td>Giả lập Type-4 / NDEF (HCE)</td><td class="y">Có</td><td>Phạm vi hẹp, không phải thẻ UID</td></tr>
+    <tr><td>Giả lập UID thẻ cư dân cho đầu đọc</td><td class="n">Không (app)</td><td>Android HCE không set được UID; chỉ ví hệ thống có eSE làm được</td></tr>
+  </table>
+  <p style="text-align:center;color:var(--dim);margin-top:18px;font-size:14px">UID lúc giả lập do firmware chip NFC quyết định, không phải app. Muốn clone thẻ UID-based để quẹt lại → ghi ra <b>thẻ magic vật lý</b> (app hỗ trợ sẵn).</p>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2>Bắt đầu</h2>
+  <p class="lead">Ba bước là chạy.</p>
+  <ul class="steps">
+    <li><div><b>Tải &amp; cài APK.</b> <span>Lấy bản mới nhất ở Releases. Máy Vivo/Xiaomi nhớ bật "Cài qua USB" hoặc cài tay từ thư mục Download.</span></div></li>
+    <li><div><b>Chạm thẻ vào lưng máy.</b> <span>Tab Quét hiện loại thẻ, UID, số sector mở được. Bấm Lưu thẻ.</span></div></li>
+    <li><div><b>Backup hoặc clone.</b> <span>Tab Thẻ → Export ra file, hoặc Ghi/Clone ra thẻ magic để dùng lại.</span></div></li>
+  </ul>
+  <div class="warn" style="margin-top:34px">
+    <b>Dùng đúng mục đích.</b> Chỉ thao tác trên thẻ của chính bạn hoặc thẻ bạn được phép kiểm thử. Sao chép thẻ truy cập không thuộc quyền kiểm soát của bạn có thể vi phạm pháp luật. Đây là công cụ học tập &amp; backup/chẩn đoán, cùng tinh thần với MIFARE Classic Tool và NFC Tools.
+  </div>
+  <div style="text-align:center;margin-top:34px">
+    <a class="btn" href="https://github.com/hoanglt1223/open-nfc/releases/latest">Tải APK</a>
+    <a class="btn ghost" href="https://github.com/hoanglt1223/open-nfc">GitHub</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  open-nfc · MIT License · <a href="https://github.com/hoanglt1223/open-nfc">github.com/hoanglt1223/open-nfc</a><br>
+  Mã nguồn mở cho mục đích học tập và sao lưu hợp pháp.
+</div></footer>
+</body>
+</html>
