@@ -1,0 +1,96 @@
+<resources>
+    <string name="hce_service_desc">Giả lập thẻ Type-4 của open-nfc</string>
+    <string name="hce_aid_group">Thẻ NDEF Type-4</string>
+
+    <!-- Tabs -->
+    <string name="tab_scan">Quét</string>
+    <string name="tab_cards">Thẻ</string>
+    <string name="tab_hce">HCE</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <!-- Common -->
+    <string name="no_nfc">Thiết bị này không có NFC.</string>
+    <string name="loading">Đang tải…</string>
+
+    <!-- Scan -->
+    <string name="scan_hint">Chạm thẻ vào lưng máy để quét.</string>
+    <string name="scan_empty_title">Chưa có thẻ</string>
+    <string name="scan_empty_body">Kết quả quét sẽ hiện ở đây.</string>
+    <string name="label_uid">UID</string>
+    <string name="label_tech">Tech</string>
+    <string name="label_sak_atqa">SAK / ATQA</string>
+    <string name="label_sectors_opened">Sector mở được</string>
+    <string name="sectors_value">%1$d/%2$d (%3$d B)</string>
+    <string name="field_card_name">Tên thẻ</string>
+    <string name="btn_save">Lưu thẻ</string>
+    <string name="btn_show_dump">Xem dump</string>
+    <string name="btn_hide_dump">Ẩn dump</string>
+    <string name="saved_msg">Đã lưu thẻ #%1$d</string>
+
+    <!-- Cards -->
+    <string name="cards_title">Thẻ đã lưu (%1$d)</string>
+    <string name="btn_import">Nhập</string>
+    <string name="cards_empty_title">Trống</string>
+    <string name="cards_empty_body">Chưa có thẻ nào. Quét một thẻ ở tab Quét.</string>
+    <string name="btn_detail">Chi tiết</string>
+    <string name="btn_write_clone">Ghi / Clone</string>
+    <string name="btn_export">Export</string>
+    <string name="btn_delete">Xóa</string>
+    <string name="import_msg">Đã nhập thẻ #%1$d (%2$s)</string>
+
+    <!-- Detail -->
+    <string name="label_type">Loại</string>
+    <string name="label_atqa">ATQA</string>
+    <string name="label_size">Kích thước</string>
+    <string name="size_value">%1$d sector • %2$d B</string>
+    <string name="section_keys">Key &amp; Access (MIFARE Classic)</string>
+    <string name="sector_label">Sector %1$d</string>
+    <string name="sector_keys_value">A=%1$s  B=%2$s</string>
+    <string name="section_dump">Dump</string>
+
+    <!-- Write / Clone -->
+    <string name="section_write_tag">Ghi lên thẻ writable</string>
+    <string name="write_tag_desc">Ghi dữ liệu (trừ block 0 và trailer) lên một thẻ trắng cùng loại, dùng key đã lưu.</string>
+    <string name="btn_prepare_write">Chuẩn bị ghi</string>
+    <string name="section_clone">Clone UID ra thẻ magic</string>
+    <string name="clone_desc">Ghi cả block 0 (UID) ra thẻ magic gen2 (tin cậy) hoặc gen1a (best-effort). Đây là cách duy nhất clone thẻ UID-based để quẹt lại.</string>
+    <string name="btn_prepare_clone">Chuẩn bị clone magic</string>
+    <string name="msg_tap_writable">Chạm thẻ writable để ghi…</string>
+    <string name="msg_tap_magic">Chạm thẻ magic (gen1a/gen2) để clone UID…</string>
+    <string name="write_result">Ghi: %1$d block OK, %2$d bỏ qua, %3$d lỗi.</string>
+    <string name="clone_result">Clone [%1$s]: %2$s — %3$s</string>
+    <string name="clone_ok">THÀNH CÔNG</string>
+    <string name="clone_not_yet">chưa được</string>
+    <string name="error_prefix">Lỗi: %1$s</string>
+
+    <!-- HCE -->
+    <string name="hce_warning">HCE chỉ giả lập thẻ NDEF Type-4; KHÔNG set được UID nên không clone được thẻ thang máy/cư dân. Dùng tab Ghi/Clone cho thẻ UID.</string>
+    <string name="section_emulate">Giả lập Type-4</string>
+    <string name="switch_enable">Bật giả lập</string>
+    <string name="playing_fmt">Đang phát: %1$s</string>
+    <string name="section_ndef">Nội dung NDEF</string>
+    <string name="field_text">Text</string>
+    <string name="btn_set_text">Đặt Text</string>
+    <string name="field_uri">URI (https://…)</string>
+    <string name="btn_set_uri">Đặt URI</string>
+
+    <!-- Settings -->
+    <string name="label_version">Phiên bản</string>
+    <string name="about_desc">Công cụ đọc/giải mã/backup/ghi thẻ NFC 13.56MHz. Mã nguồn mở.</string>
+    <string name="section_root">Root UID spoof — THỬ NGHIỆM</string>
+    <string name="root_warning">Chỉ dùng trên máy ĐÃ ROOT, chip NXP. Sửa config NFC hệ thống và khởi động lại NFC — có thể không ăn hoặc gây lỗi NFC tạm thời. Luôn backup trước và có nút khôi phục.</string>
+    <string name="btn_check_root">Kiểm tra hỗ trợ (root + config)</string>
+    <string name="label_support">Hỗ trợ</string>
+    <string name="yes">CÓ</string>
+    <string name="no">KHÔNG</string>
+    <string name="field_target_uid">UID đích (hex, vd 04A2B1C3)</string>
+    <string name="btn_apply_uid">Áp dụng UID</string>
+    <string name="btn_restore_config">Khôi phục config</string>
+    <string name="root_invalid_uid">UID hex không hợp lệ.</string>
+    <string name="root_no_root">Máy chưa root (hoặc su bị từ chối).</string>
+    <string name="root_no_config">Không tìm thấy file config NXP ở đường dẫn đã biết.</string>
+    <string name="root_applied">Đã áp dụng vào %1$s.\n%2$s\nHãy quét bằng máy khác để kiểm chứng UID.</string>
+    <string name="root_failed">Thất bại: %1$s\n%2$s</string>
+    <string name="root_restored">Khôi phục: exit %1$d\n%2$s</string>
+    <string name="root_no_restore">Không tìm thấy config để khôi phục.</string>
+</resources>
