@@ -29,6 +29,13 @@ object MagicCardWriter {
         val gen2 = runCatching { writeGen2(tag, card) }.getOrNull()
         if (gen2 != null && gen2.success) return gen2
         val gen1a = runCatching { writeGen1a(tag, card) }.getOrNull()
+        if (gen1a != null && gen1a.success) return gen1a
+        // Both paths wrote data but neither changed the UID. The card is not a
+        // writable-UID magic card this phone can drive.
+        if ((gen2?.written ?: 0) > 0 || (gen1a?.written ?: 0) > 0) {
+            return Result(false, "none", maxOf(gen2?.written ?: 0, gen1a?.written ?: 0),
+                "Data cloned but the UID would not change. This magic card needs the gen1a backdoor, which this phone blocks. Use a true gen2/CUID card, or a Proxmark/Flipper for the UID.")
+        }
         return gen1a ?: gen2 ?: Result(false, "none", 0, "Write failed: not a magic card or unsupported chip.")
     }
 
@@ -71,22 +78,26 @@ object MagicCardWriter {
                     val data = if (b == count - 1) trailerFor(card, sector, block)
                     else card.blocks.getOrNull(block) ?: continue
                     val ok = runCatching { mc.writeBlock(block, data.copyOf(16)); true }.getOrDefault(false)
-                    if (ok) {
-                        written++
-                        if (block == 0) block0Written = true
+                    if (ok) written++
+                    // Many "magic" cards ACK a block-0 write but silently keep their own
+                    // UID (they are gen1a, not gen2). Read it back to confirm the UID
+                    // actually changed; if not, gen2 failed and clone() tries the backdoor.
+                    if (block == 0 && ok) {
+                        val back = runCatching { mc.readBlock(0) }.getOrNull()
+                        block0Written = back != null && back.copyOfRange(0, 4).contentEquals(data.copyOfRange(0, 4))
                     }
                 }
             }
         } finally {
             runCatching { mc.close() }
         }
-        // A faithful UID clone requires block 0 to actually take. If the card refuses
-        // it (not gen2), report failure so clone() falls through to the gen1a backdoor.
+        // A faithful UID clone requires block 0 to actually take. If the card only
+        // ACKs it (gen1a), report failure so clone() falls through to the backdoor.
         val success = if (hasBlock0) block0Written else written > 0
         val warn = if (sectorsMissingKeys > 0) " ($sectorsMissingKeys sectors had no recovered key, cloned with default)." else ""
         val msg = when {
             written == 0 -> "Auth failed, not gen2 or wrong key."
-            hasBlock0 && !block0Written -> "Wrote $written blocks but block 0 (UID) was rejected, likely not a gen2 card."
+            hasBlock0 && !block0Written -> "Data cloned but the UID did not change (card is not true gen2), trying gen1a backdoor."
             else -> "Wrote $written blocks incl. trailers (gen2).$warn"
         }
         return Result(success, "gen2", written, msg)
@@ -112,8 +123,17 @@ object MagicCardWriter {
                 val ack = runCatching { a.transceive(data.copyOf(16)) }.getOrNull()
                 if (ack != null) written++
             }
-            return Result(written > 0, "gen1a", written,
-                if (written > 0) "Wrote $written blocks incl. trailers via gen1a backdoor." else "Backdoor opened but write failed.")
+            // Confirm the UID actually changed by reading block 0 back through the backdoor.
+            val target = card.blocks.getOrNull(0)
+            val back = runCatching { a.transceive(byteArrayOf(0x30, 0x00)) }.getOrNull()
+            val uidChanged = target != null && back != null && back.size >= 4 &&
+                back.copyOfRange(0, 4).contentEquals(target.copyOfRange(0, 4))
+            return Result(uidChanged, "gen1a", written,
+                when {
+                    written == 0 -> "Backdoor opened but write failed."
+                    uidChanged -> "Wrote $written blocks incl. UID and trailers via gen1a backdoor."
+                    else -> "Backdoor wrote data but UID did not change."
+                })
         } finally {
             runCatching { a.close() }
         }
