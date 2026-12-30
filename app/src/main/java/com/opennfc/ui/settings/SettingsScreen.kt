@@ -37,8 +37,9 @@ import com.opennfc.ui.containerFactory
 @Composable
 fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = viewModel(
-        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings, it.customKeyStore) },
+        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings, it.customKeyStore, it.apkInstaller) },
     )
+    val updateState by vm.update.collectAsState()
     val context = LocalContext.current
     val rootSupported by vm.rootSupported.collectAsState()
     val log by vm.log.collectAsState()
@@ -61,6 +62,31 @@ fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
         SectionCard(stringResource(R.string.app_name)) {
             KeyValueRow(stringResource(R.string.label_version), BuildConfig.VERSION_NAME)
             Text(stringResource(R.string.about_desc), style = MaterialTheme.typography.bodySmall)
+        }
+
+        SectionCard(stringResource(R.string.section_update)) {
+            when (val s = updateState) {
+                is SettingsViewModel.UpdateState.Checking -> Text(stringResource(R.string.update_checking))
+                is SettingsViewModel.UpdateState.UpToDate -> Text(stringResource(R.string.update_uptodate))
+                is SettingsViewModel.UpdateState.Available -> {
+                    Text(stringResource(R.string.update_available, s.info.version), style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = { vm.install(s.info) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_download_install)) }
+                }
+                is SettingsViewModel.UpdateState.Downloading ->
+                    Text(stringResource(R.string.update_downloading, s.percent))
+                is SettingsViewModel.UpdateState.NeedsPermission -> {
+                    Text(stringResource(R.string.update_needs_permission), color = MaterialTheme.colorScheme.error)
+                    Button(onClick = { vm.grantInstallPermission() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_grant_install)) }
+                }
+                is SettingsViewModel.UpdateState.Failed ->
+                    Text(stringResource(R.string.update_failed, s.message), color = MaterialTheme.colorScheme.error)
+                else -> Unit
+            }
+            if (updateState !is SettingsViewModel.UpdateState.Downloading) {
+                OutlinedButton(onClick = { vm.checkUpdate() }, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.btn_check_update))
+                }
+            }
         }
 
         SectionCard(stringResource(R.string.section_keystore)) {

@@ -3,9 +3,12 @@ package com.opennfc.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.opennfc.R
+import com.opennfc.BuildConfig
 import com.opennfc.core.AppDispatchers
 import com.opennfc.core.Hex
 import com.opennfc.core.StringResolver
+import com.opennfc.data.ApkInstaller
+import com.opennfc.data.UpdateChecker
 import com.opennfc.nfc.CustomKeyStore
 import com.opennfc.nfc.KeyDictionary
 import com.opennfc.nfc.root.UidSpoofModule
@@ -18,9 +21,45 @@ class SettingsViewModel(
     private val dispatchers: AppDispatchers,
     private val strings: StringResolver,
     private val keyStore: CustomKeyStore,
+    private val installer: ApkInstaller,
 ) : ViewModel() {
 
+    val appVersion = BuildConfig.VERSION_NAME
     val builtinKeyCount = KeyDictionary.DEFAULT.size
+
+    sealed interface UpdateState {
+        data object Idle : UpdateState
+        data object Checking : UpdateState
+        data object UpToDate : UpdateState
+        data class Available(val info: UpdateChecker.UpdateInfo) : UpdateState
+        data class Downloading(val percent: Int) : UpdateState
+        data object NeedsPermission : UpdateState
+        data class Failed(val message: String) : UpdateState
+    }
+
+    private val _update = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val update = _update.asStateFlow()
+
+    fun checkUpdate() = viewModelScope.launch {
+        _update.value = UpdateState.Checking
+        val info = withContext(dispatchers.io) { UpdateChecker.latest(appVersion) }
+        _update.value = info?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
+    }
+
+    fun install(info: UpdateChecker.UpdateInfo) = viewModelScope.launch {
+        if (!installer.canInstall()) { _update.value = UpdateState.NeedsPermission; return@launch }
+        _update.value = UpdateState.Downloading(0)
+        val outcome = withContext(dispatchers.io) {
+            installer.downloadAndInstall(info.apkUrl) { pct -> _update.value = UpdateState.Downloading(pct) }
+        }
+        _update.value = when (outcome) {
+            is ApkInstaller.Outcome.NeedsPermission -> UpdateState.NeedsPermission
+            is ApkInstaller.Outcome.Installing -> UpdateState.Idle
+            is ApkInstaller.Outcome.Failed -> UpdateState.Failed(outcome.message)
+        }
+    }
+
+    fun grantInstallPermission() = installer.openInstallPermissionSettings()
 
     private val _customKeyCount = MutableStateFlow(keyStore.count())
     val customKeyCount = _customKeyCount.asStateFlow()

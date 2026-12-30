@@ -161,4 +161,16 @@
     <string name="compare_summary">%1$d blocks changed, %2$d bytes.</string>
     <string name="compare_pick_hint">Pick two saved cards to compare.</string>
     <string name="compare_block">Block %1$d</string>
+
+    <!-- Update / OTA -->
+    <string name="section_update">Update</string>
+    <string name="btn_check_update">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_uptodate">You are on the latest version.</string>
+    <string name="update_available">New version available: %1$s</string>
+    <string name="btn_download_install">Download &amp; install</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_needs_permission">Allow installing apps from open-nfc, then try again.</string>
+    <string name="btn_grant_install">Open permission settings</string>
+    <string name="update_failed">Update failed: %1$s</string>
 </resources>
