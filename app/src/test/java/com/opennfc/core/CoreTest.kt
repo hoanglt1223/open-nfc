@@ -113,6 +113,46 @@ class KeyDictionaryTest {
     }
 }
 
+class CardMatcherTest {
+    private val dumpA = listOf(Hex.toBytes("00112233"), Hex.toBytes("AABBCCDD"))
+
+    @Test fun matchesSameUidCaseInsensitive() {
+        val saved = listOf(CardMatcher.Candidate("04A2B1C3", emptyList()))
+        val m = CardMatcher.match("04a2b1c3", emptyList(), saved)!!
+        assertEquals(0, m.index)
+        assertFalse(m.dumpIdentical)
+    }
+
+    @Test fun flagsIdenticalDump() {
+        val saved = listOf(
+            CardMatcher.Candidate("DE", emptyList()),
+            CardMatcher.Candidate("04A2B1C3", dumpA),
+        )
+        val m = CardMatcher.match("04A2B1C3", dumpA, saved)!!
+        assertEquals(1, m.index)
+        assertTrue(m.dumpIdentical)
+    }
+
+    @Test fun sameUidDifferentDumpNotIdentical() {
+        val other = listOf(Hex.toBytes("00112233"), Hex.toBytes("AABB99DD"))
+        val saved = listOf(CardMatcher.Candidate("04A2B1C3", other))
+        val m = CardMatcher.match("04A2B1C3", dumpA, saved)!!
+        assertFalse(m.dumpIdentical)
+    }
+
+    @Test fun noMatchForDifferentUid() {
+        val saved = listOf(CardMatcher.Candidate("FFFFFFFF", dumpA))
+        assertNull(CardMatcher.match("04A2B1C3", dumpA, saved))
+    }
+
+    @Test fun blocklessScanNeverIdentical() {
+        // Two UID-only cards (no readable blocks) must not be reported identical.
+        val saved = listOf(CardMatcher.Candidate("04A2B1C3", emptyList()))
+        val m = CardMatcher.match("04A2B1C3", emptyList(), saved)!!
+        assertFalse(m.dumpIdentical)
+    }
+}
+
 class MifareAccessTest {
     // Standard transport trailer: keyA(6) FF..FF | access FF 07 80 69 | keyB(6)
     private val trailer = Hex.toBytes("FFFFFFFFFFFF" + "FF078069" + "FFFFFFFFFFFF")

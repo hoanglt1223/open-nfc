@@ -48,6 +48,11 @@ fun WriteScreen(container: AppContainer, cardId: Long, modifier: Modifier = Modi
             OutlinedButton(onClick = { vm.armClone() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_prepare_clone)) }
         }
 
+        SectionCard(stringResource(R.string.section_verify)) {
+            Text(stringResource(R.string.verify_desc), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { vm.armVerify() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_verify)) }
+        }
+
         status?.let { StatusBanner(it.text, isError = it.isError) }
     }
 }

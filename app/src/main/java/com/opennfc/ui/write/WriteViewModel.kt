@@ -39,6 +39,13 @@ class WriteViewModel(
                         val state = strings.get(if (success) R.string.clone_ok else R.string.clone_not_yet)
                         Status(strings.get(R.string.clone_result, method, state, message), isError = !success)
                     }
+                    is NfcCoordinator.Event.Verified -> _status.value = with(event) {
+                        if (diff.identical && uidMatch) Status(strings.get(R.string.verify_match))
+                        else {
+                            val uid = strings.get(if (uidMatch) R.string.verify_uid_match else R.string.verify_uid_diff)
+                            Status(strings.get(R.string.verify_mismatch, diff.changedBlocks, uid), isError = true)
+                        }
+                    }
                     is NfcCoordinator.Event.Error -> _status.value = Status(strings.get(R.string.error_prefix, event.message), isError = true)
                     else -> Unit
                 }
@@ -54,6 +61,11 @@ class WriteViewModel(
     fun armClone() {
         _status.value = Status(strings.get(R.string.msg_tap_magic))
         coordinator.setMode(NfcCoordinator.Mode.CloneMagic(cardId))
+    }
+
+    fun armVerify() {
+        _status.value = Status(strings.get(R.string.msg_tap_verify))
+        coordinator.setMode(NfcCoordinator.Mode.Verify(cardId))
     }
 
     override fun onCleared() {

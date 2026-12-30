@@ -60,6 +60,7 @@ fun ScanScreen(container: AppContainer, nfcAvailable: Boolean, modifier: Modifie
 
     val card by vm.lastScan.collectAsState()
     val banner by vm.banner.collectAsState()
+    val savedMatch by vm.savedMatch.collectAsState()
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -76,7 +77,7 @@ fun ScanScreen(container: AppContainer, nfcAvailable: Boolean, modifier: Modifie
             ScanPrompt(nfcAvailable)
         } else {
             AnimatedVisibility(visible = true, enter = fadeIn() + expandVertically()) {
-                ScanResult(card!!, onSave = { label -> vm.save(card!!, label) })
+                ScanResult(card!!, savedMatch, onSave = { label -> vm.save(card!!, label) })
             }
         }
     }
@@ -113,11 +114,15 @@ private fun ScanPrompt(nfcAvailable: Boolean) {
 }
 
 @Composable
-private fun ScanResult(card: ScannedCard, onSave: (String) -> Unit) {
+private fun ScanResult(card: ScannedCard, savedMatch: ScanViewModel.SavedMatch?, onSave: (String) -> Unit) {
     var label by remember(card.scannedAt) { mutableStateOf("") }
     var showDump by remember(card.scannedAt) { mutableStateOf(false) }
 
     SectionCard(card.cardType.label) {
+        savedMatch?.let {
+            val suffix = if (it.identical) " " + stringResource(R.string.match_identical) else ""
+            KeyValueRow(stringResource(R.string.match_saved), it.label + suffix)
+        }
         KeyValueRow(stringResource(R.string.label_uid), card.uidFormatted)
         KeyValueRow(stringResource(R.string.label_tech), card.technologies.joinToString(", "))
         card.sak?.let {

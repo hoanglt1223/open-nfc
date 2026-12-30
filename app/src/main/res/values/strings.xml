@@ -27,6 +27,8 @@
     <string name="btn_show_dump">Show dump</string>
     <string name="btn_hide_dump">Hide dump</string>
     <string name="saved_msg">Saved card #%1$d</string>
+    <string name="match_saved">Matches saved card</string>
+    <string name="match_identical">(identical)</string>
 
     <!-- Cards -->
     <string name="cards_title">Saved cards (%1$d)</string>
@@ -67,6 +69,14 @@
     <string name="clone_result">Clone [%1$s]: %2$s — %3$s</string>
     <string name="clone_ok">SUCCESS</string>
     <string name="clone_not_yet">not yet</string>
+    <string name="section_verify">Verify after write</string>
+    <string name="verify_desc">Re-tap the tag you just wrote to confirm it matches the source.</string>
+    <string name="btn_verify">Verify (re-tap the tag)</string>
+    <string name="msg_tap_verify">Tap the written tag to verify…</string>
+    <string name="verify_match">Full match (UID matches)</string>
+    <string name="verify_mismatch">%1$d blocks differ, UID %2$s</string>
+    <string name="verify_uid_match">matches</string>
+    <string name="verify_uid_diff">differs</string>
     <string name="error_prefix">Error: %1$s</string>
 
     <!-- HCE -->

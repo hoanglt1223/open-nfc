@@ -2,6 +2,7 @@ package com.opennfc.nfc
 
 import android.nfc.Tag
 import com.opennfc.core.AppDispatchers
+import com.opennfc.core.DumpDiff
 import com.opennfc.data.CardRepository
 import com.opennfc.model.ScannedCard
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,7 @@ class NfcCoordinator(
         data class WriteNdef(val message: android.nfc.NdefMessage) : Mode
         data class SetPassword(val password: ByteArray, val pack: ByteArray, val readProtect: Boolean) : Mode
         data object MakeReadOnly : Mode
+        data class Verify(val cardId: Long) : Mode
     }
 
     sealed interface Event {
@@ -37,6 +39,7 @@ class NfcCoordinator(
         data class Cloned(val result: MagicCardWriter.Result) : Event
         data class NdefWritten(val result: NdefWriter.Result) : Event
         data class Protected(val result: NtagProtector.Result) : Event
+        data class Verified(val uidMatch: Boolean, val diff: DumpDiff.Result) : Event
         data class Error(val message: String) : Event
     }
 
@@ -78,6 +81,14 @@ class NfcCoordinator(
             is Mode.WriteNdef -> _events.emit(Event.NdefWritten(NdefWriter.write(tag, mode.message)))
             is Mode.SetPassword -> _events.emit(Event.Protected(NtagProtector.setPassword(tag, mode.password, mode.pack, mode.readProtect)))
             is Mode.MakeReadOnly -> _events.emit(Event.Protected(NtagProtector.makeReadOnly(tag)))
+            is Mode.Verify -> {
+                val saved = repository.get(mode.cardId)?.toScannedCard()
+                    ?: return _events.emit(Event.Error("Saved card not found"))
+                val scanned = NfcReader.read(tag, KeyDictionary.merged(customKeyStore.keys()))
+                val diff = DumpDiff.compare(saved.blocks, scanned.blocks)
+                val uidMatch = saved.uidHex.equals(scanned.uidHex, ignoreCase = true)
+                _events.emit(Event.Verified(uidMatch, diff))
+            }
         }
     }
 }
