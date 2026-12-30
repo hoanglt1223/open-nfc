@@ -153,6 +153,55 @@ class CardMatcherTest {
     }
 }
 
+class SecurityAuditTest {
+    private val ff = Hex.toBytes("FFFFFFFFFFFF")
+    private val custom = Hex.toBytes("112233445566")
+
+    private fun card(
+        type: com.opennfc.model.CardType = com.opennfc.model.CardType.MIFARE_CLASSIC,
+        sectorCount: Int = 0,
+        keys: List<Pair<ByteArray?, ByteArray?>> = emptyList(),
+        blocks: List<ByteArray?> = emptyList(),
+    ) = com.opennfc.model.ScannedCard(
+        uid = Hex.toBytes("04A2B1C3"),
+        cardType = type,
+        technologies = emptyList(),
+        sectorCount = sectorCount,
+        sectorKeys = keys,
+        blocks = blocks,
+    )
+
+    private fun levels(c: com.opennfc.model.ScannedCard) =
+        SecurityAudit.audit(c).findings.map { it.level }
+
+    @Test fun allDefaultKeysIsBad() {
+        val keys = List(3) { ff to ff }
+        val report = SecurityAudit.audit(card(sectorCount = 3, keys = keys, blocks = listOf(ff)))
+        assertTrue(report.findings.any { it.level == SecurityAudit.Level.BAD })
+    }
+
+    @Test fun mixedDefaultKeysWarns() {
+        val keys = listOf(ff to custom, custom to custom)
+        val report = SecurityAudit.audit(card(sectorCount = 4, keys = keys, blocks = listOf(ff)))
+        assertTrue(report.findings.any { it.level == SecurityAudit.Level.WARN })
+    }
+
+    @Test fun noDefaultKeysHasNoBad() {
+        val keys = listOf(custom to custom)
+        val report = SecurityAudit.audit(card(sectorCount = 16, keys = keys, blocks = listOf(ff)))
+        assertFalse(report.findings.any { it.level == SecurityAudit.Level.BAD })
+    }
+
+    @Test fun uidOnlyClassicWarnsClonable() {
+        val report = SecurityAudit.audit(card(sectorCount = 0, keys = emptyList(), blocks = emptyList()))
+        assertTrue(report.findings.any { it.level == SecurityAudit.Level.WARN })
+    }
+
+    @Test fun neverEmpty() {
+        assertTrue(levels(card(type = com.opennfc.model.CardType.NFC_V)).isNotEmpty())
+    }
+}
+
 class MifareAccessTest {
     // Standard transport trailer: keyA(6) FF..FF | access FF 07 80 69 | keyB(6)
     private val trailer = Hex.toBytes("FFFFFFFFFFFF" + "FF078069" + "FFFFFFFFFFFF")

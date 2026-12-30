@@ -15,6 +15,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ fun CardListScreen(
     )
     val context = LocalContext.current
     val cards by vm.cards.collectAsState()
+    val query by vm.query.collectAsState()
     val export by vm.export.collectAsState()
     val message by vm.message.collectAsState()
 
@@ -80,6 +82,10 @@ fun CardListScreen(
                 OutlinedButton(onClick = { openDoc.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.btn_import)) }
             }
         }
+        OutlinedTextField(
+            value = query, onValueChange = { vm.setQuery(it) },
+            label = { Text(stringResource(R.string.search_hint)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+        )
         message?.let { StatusBanner(it); androidx.compose.runtime.LaunchedEffect(it) { vm.clearMessage() } }
 
         if (cards.isEmpty()) {
@@ -109,7 +115,7 @@ private fun CardRow(
     onDelete: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    SectionCard(card.label) {
+    SectionCard(if (card.category.isBlank()) card.label else "${card.label}  ·  ${card.category}") {
         Text("${card.type.label}  •  ${card.uidHex}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onDetail) { Text(stringResource(R.string.btn_detail)) }

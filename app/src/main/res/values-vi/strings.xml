@@ -182,4 +182,29 @@
     <string name="update_needs_permission">Cấp quyền cài ứng dụng từ open-nfc rồi thử lại.</string>
     <string name="btn_grant_install">Mở cài đặt quyền</string>
     <string name="update_failed">Lỗi cập nhật: %1$s</string>
+
+    <!-- Library: search, category, notes -->
+    <string name="search_hint">Tìm thẻ…</string>
+    <string name="section_meta">Nhãn &amp; ghi chú</string>
+    <string name="field_category">Nhóm (thang máy, cư dân…)</string>
+    <string name="field_notes">Ghi chú</string>
+    <string name="btn_save_meta">Lưu</string>
+    <string name="meta_saved">Đã lưu</string>
+
+    <!-- Hex editor -->
+    <string name="btn_edit_dump">Sửa dump (hex)</string>
+    <string name="hex_title">Sửa dump: %1$s</string>
+    <string name="hex_hint">Mỗi block 16 byte (32 hex). Trống = block chưa đọc. Lưu xong ghi ra thẻ magic/writable.</string>
+    <string name="hex_block">Block %1$d</string>
+    <string name="hex_save">Lưu dump</string>
+    <string name="hex_saved">Đã lưu dump</string>
+    <string name="hex_invalid">Block %1$d không hợp lệ (cần 32 ký tự hex)</string>
+
+    <!-- App lock -->
+    <string name="section_lock">Khóa ứng dụng</string>
+    <string name="lock_toggle">Khóa bằng vân tay / khóa máy</string>
+    <string name="lock_unavailable">Máy chưa cài vân tay hoặc khóa màn hình.</string>
+    <string name="lock_prompt">Mở khóa để xem thẻ đã lưu</string>
+    <string name="lock_locked">Đã khóa</string>
+    <string name="lock_unlock">Mở khóa</string>
 </resources>

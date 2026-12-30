@@ -1,0 +1,11 @@
+<resources>
+    <!-- DESFire / ISO-DEP -->
+    <string name="sec_desfire_title">DESFire</string>
+    <string name="sec_desfire_version">Phiên bản</string>
+    <string name="sec_desfire_app">Ứng dụng</string>
+    <string name="sec_desfire_apps">Ứng dụng</string>
+    <string name="sec_desfire_none">không có</string>
+
+    <!-- Security report -->
+    <string name="sec_security_title">Bảo mật</string>
+</resources>

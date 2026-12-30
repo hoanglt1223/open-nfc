@@ -1,6 +1,7 @@
 package com.opennfc.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,10 +39,17 @@ import com.opennfc.ui.containerFactory
 @Composable
 fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = viewModel(
-        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings, it.customKeyStore, it.apkInstaller) },
+        factory = containerFactory(container) { SettingsViewModel(it.dispatchers, it.strings, it.customKeyStore, it.apkInstaller, it.appLock) },
     )
-    val updateState by vm.update.collectAsState()
     val context = LocalContext.current
+    val updateState by vm.update.collectAsState()
+    val lockEnabled by vm.lockEnabled.collectAsState()
+    val biometricReady = remember {
+        androidx.biometric.BiometricManager.from(context).canAuthenticate(
+            androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+        ) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+    }
     val rootSupported by vm.rootSupported.collectAsState()
     val log by vm.log.collectAsState()
     val busy by vm.busy.collectAsState()
@@ -86,6 +95,16 @@ fun SettingsScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 OutlinedButton(onClick = { vm.checkUpdate() }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.btn_check_update))
                 }
+            }
+        }
+
+        SectionCard(stringResource(R.string.section_lock)) {
+            if (!biometricReady) {
+                Text(stringResource(R.string.lock_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.lock_toggle), style = MaterialTheme.typography.bodyLarge)
+                Switch(checked = lockEnabled, onCheckedChange = { vm.setLock(it) }, enabled = biometricReady)
             }
         }
 

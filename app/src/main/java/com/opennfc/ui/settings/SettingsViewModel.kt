@@ -8,6 +8,7 @@ import com.opennfc.core.AppDispatchers
 import com.opennfc.core.Hex
 import com.opennfc.core.StringResolver
 import com.opennfc.data.ApkInstaller
+import com.opennfc.data.AppLock
 import com.opennfc.data.UpdateChecker
 import com.opennfc.nfc.CustomKeyStore
 import com.opennfc.nfc.KeyDictionary
@@ -22,9 +23,18 @@ class SettingsViewModel(
     private val strings: StringResolver,
     private val keyStore: CustomKeyStore,
     private val installer: ApkInstaller,
+    private val appLock: AppLock,
 ) : ViewModel() {
 
     val appVersion = BuildConfig.VERSION_NAME
+
+    private val _lockEnabled = MutableStateFlow(appLock.enabled)
+    val lockEnabled = _lockEnabled.asStateFlow()
+
+    fun setLock(enabled: Boolean) {
+        appLock.enabled = enabled
+        _lockEnabled.value = enabled
+    }
     val builtinKeyCount = KeyDictionary.DEFAULT.size
 
     sealed interface UpdateState {

@@ -5,6 +5,7 @@ import com.opennfc.core.AppDispatchers
 import com.opennfc.core.StringResolver
 import com.opennfc.data.AppDatabase
 import com.opennfc.data.ApkInstaller
+import com.opennfc.data.AppLock
 import com.opennfc.data.CardRepository
 import com.opennfc.data.CardRepositoryImpl
 import com.opennfc.nfc.CustomKeyStore
@@ -22,5 +23,6 @@ class AppContainer(context: Context) {
     val hcePayloadStore by lazy { HcePayloadStore(appContext) }
     val customKeyStore by lazy { CustomKeyStore(appContext) }
     val apkInstaller by lazy { ApkInstaller(appContext) }
+    val appLock by lazy { AppLock(appContext) }
     val nfcCoordinator by lazy { NfcCoordinator(cardRepository, customKeyStore, dispatchers) }
 }

@@ -2,6 +2,7 @@ package com.opennfc.data
 
 import com.opennfc.core.AppDispatchers
 import com.opennfc.core.MifareLayout
+import com.opennfc.core.toHex
 import com.opennfc.io.DumpCodec
 import com.opennfc.io.DumpFormat
 import com.opennfc.io.JsonCodec
@@ -18,6 +19,9 @@ class CardRepositoryImpl(
 
     override fun observeAll(): Flow<List<CardEntity>> = dao.observeAll()
 
+    override fun search(query: String): Flow<List<CardEntity>> =
+        if (query.isBlank()) dao.observeAll() else dao.search(query.trim())
+
     override suspend fun get(id: Long): CardEntity? = withContext(dispatchers.io) { dao.byId(id) }
 
     override suspend fun save(card: ScannedCard, label: String): Long =
@@ -25,6 +29,12 @@ class CardRepositoryImpl(
 
     override suspend fun rename(id: Long, label: String) =
         withContext(dispatchers.io) { dao.rename(id, label) }
+
+    override suspend fun setMeta(id: Long, category: String, notes: String) =
+        withContext(dispatchers.io) { dao.setMeta(id, category, notes) }
+
+    override suspend fun setBlocks(id: Long, blocks: List<ByteArray?>) =
+        withContext(dispatchers.io) { dao.setBlocks(id, blocks.joinToString("\n") { it?.toHex() ?: "" }) }
 
     override suspend fun delete(card: CardEntity) =
         withContext(dispatchers.io) { dao.delete(card) }

@@ -1,0 +1,11 @@
+<resources>
+    <!-- DESFire / ISO-DEP -->
+    <string name="sec_desfire_title">DESFire</string>
+    <string name="sec_desfire_version">Version</string>
+    <string name="sec_desfire_app">Application</string>
+    <string name="sec_desfire_apps">Applications</string>
+    <string name="sec_desfire_none">none</string>
+
+    <!-- Security report -->
+    <string name="sec_security_title">Security</string>
+</resources>

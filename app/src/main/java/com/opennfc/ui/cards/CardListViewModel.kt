@@ -7,9 +7,11 @@ import com.opennfc.core.StringResolver
 import com.opennfc.data.CardEntity
 import com.opennfc.data.CardRepository
 import com.opennfc.io.DumpFormat
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,8 +22,15 @@ class CardListViewModel(
 
     data class ExportRequest(val bytes: ByteArray, val filename: String, val mime: String)
 
-    val cards = repository.observeAll()
+    private val _query = MutableStateFlow("")
+    val query = _query.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cards = _query
+        .flatMapLatest { repository.search(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun setQuery(q: String) { _query.value = q }
 
     private val _export = MutableStateFlow<ExportRequest?>(null)
     val export = _export.asStateFlow()

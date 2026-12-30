@@ -6,6 +6,7 @@ import android.nfc.tech.MifareClassic
 import android.nfc.tech.MifareUltralight
 import android.nfc.tech.NfcA
 import android.nfc.tech.NfcB
+import android.nfc.tech.NfcV
 import android.nfc.tech.Ndef
 import com.opennfc.core.TagIdentity
 import com.opennfc.model.CardType
@@ -31,6 +32,8 @@ object NfcReader {
         card = when (type) {
             CardType.MIFARE_CLASSIC -> readMifareClassic(tag, card, dictionary)
             CardType.MIFARE_ULTRALIGHT -> readUltralight(tag, card)
+            CardType.ISO_DEP -> readDesfire(tag, card)
+            CardType.NFC_V -> readIso15693(tag, card)
             else -> card
         }
 
@@ -75,5 +78,17 @@ object NfcReader {
         val mu = MifareUltralight.get(tag) ?: return base
         val pages = runCatching { UltralightReader.read(mu) }.getOrDefault(emptyList())
         return base.copy(blocks = pages, blockCount = pages.size, sizeBytes = pages.size * 4)
+    }
+
+    private fun readDesfire(tag: Tag, base: ScannedCard): ScannedCard {
+        val iso = IsoDep.get(tag) ?: return base
+        val info = DesfireReader.read(iso)
+        return base.copy(desfireVersion = info.version, desfireApplications = info.applications)
+    }
+
+    private fun readIso15693(tag: Tag, base: ScannedCard): ScannedCard {
+        val v = NfcV.get(tag) ?: return base
+        val blocks = Iso15693Reader.read(v)
+        return base.copy(blocks = blocks, blockCount = blocks.size, sizeBytes = blocks.sumOf { it?.size ?: 0 })
     }
 }

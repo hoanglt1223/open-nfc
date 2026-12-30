@@ -28,6 +28,8 @@ data class CardEntity(
     val blocksHex: String,
     val sectorKeysHex: String,
     val scannedAt: Long,
+    val category: String = "",
+    val notes: String = "",
 ) {
     val type: CardType get() = runCatching { CardType.valueOf(cardType) }.getOrDefault(CardType.UNKNOWN)
 

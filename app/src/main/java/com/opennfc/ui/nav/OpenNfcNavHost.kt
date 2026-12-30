@@ -33,6 +33,7 @@ import com.opennfc.ui.cards.CardListScreen
 import com.opennfc.ui.compare.CompareScreen
 import com.opennfc.ui.detail.CardDetailScreen
 import com.opennfc.ui.hce.HceScreen
+import com.opennfc.ui.hexeditor.HexEditorScreen
 import com.opennfc.ui.ndef.NdefScreen
 import com.opennfc.ui.scan.ScanScreen
 import com.opennfc.ui.settings.SettingsScreen
@@ -96,7 +97,16 @@ fun OpenNfcNavHost(container: AppContainer, nfcAvailable: Boolean) {
                 Routes.DETAIL,
                 arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
             ) { entry ->
-                CardDetailScreen(container, entry.arguments!!.getLong("cardId"))
+                CardDetailScreen(
+                    container, entry.arguments!!.getLong("cardId"),
+                    onEditDump = { navController.navigate(Routes.hexedit(it)) },
+                )
+            }
+            composable(
+                Routes.HEXEDIT,
+                arguments = listOf(navArgument("cardId") { type = NavType.LongType }),
+            ) { entry ->
+                HexEditorScreen(container, entry.arguments!!.getLong("cardId"))
             }
             composable(
                 Routes.WRITE,

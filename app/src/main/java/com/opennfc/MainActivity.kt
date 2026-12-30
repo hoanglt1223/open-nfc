@@ -8,36 +8,51 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import com.opennfc.nfc.NfcCoordinator
 import com.opennfc.ui.nav.OpenNfcNavHost
 import com.opennfc.ui.theme.OpenNfcTheme
 
-class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
+class MainActivity : FragmentActivity(), NfcAdapter.ReaderCallback {
 
-    private val coordinator: NfcCoordinator get() = (application as OpenNfcApp).container.nfcCoordinator
+    private val container get() = (application as OpenNfcApp).container
+    private val coordinator: NfcCoordinator get() = container.nfcCoordinator
     private var nfcAdapter: NfcAdapter? = null
+    private val locked = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
+        locked.value = container.appLock.enabled && canUseBiometric()
         setContent {
             OpenNfcTheme {
-                OpenNfcNavHost(
-                    container = (application as OpenNfcApp).container,
-                    nfcAvailable = nfcAdapter != null,
-                )
+                if (locked.value) LockScreen(onUnlock = ::promptUnlock)
+                else OpenNfcNavHost(container = container, nfcAvailable = nfcAdapter != null)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        // Reader mode is more reliable than foreground dispatch: it wins over the
-        // system handler, skips platform sounds, and delivers tags on a worker thread.
+        if (locked.value) promptUnlock()
         val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
             NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V or
             NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK or NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS
@@ -50,8 +65,27 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     }
 
     override fun onTagDiscovered(tag: Tag) {
+        if (locked.value) return
         vibrate()
         coordinator.onTag(tag)
+    }
+
+    private fun canUseBiometric(): Boolean = BiometricManager.from(this)
+        .canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS
+
+    private fun promptUnlock() {
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    locked.value = false
+                }
+            })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.app_name))
+            .setSubtitle(getString(R.string.lock_prompt))
+            .setAllowedAuthenticators(AUTHENTICATORS)
+            .build()
+        runCatching { prompt.authenticate(info) }
     }
 
     private fun vibrate() {
@@ -61,5 +95,25 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
         runCatching { vibrator?.vibrate(VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE)) }
+    }
+
+    companion object {
+        private const val AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK or
+            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun LockScreen(onUnlock: () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("open-nfc", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.lock_locked), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onUnlock) { Text(stringResource(R.string.lock_unlock)) }
+        }
     }
 }

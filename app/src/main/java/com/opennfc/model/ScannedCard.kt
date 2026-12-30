@@ -24,6 +24,10 @@ data class ScannedCard(
     val ndefWritable: Boolean? = null,
     val ndefMaxSize: Int = 0,
     val ndefCurrentSize: Int = 0,
+    /** Free-read DESFire summary (GetVersion), null when unavailable. */
+    val desfireVersion: String? = null,
+    /** DESFire application IDs (hex) from GetApplicationIDs, empty when none/unavailable. */
+    val desfireApplications: List<String> = emptyList(),
     val scannedAt: Long = System.currentTimeMillis(),
 ) {
     val uidHex: String get() = uid.toHex()

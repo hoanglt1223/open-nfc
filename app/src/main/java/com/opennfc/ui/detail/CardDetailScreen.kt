@@ -3,14 +3,21 @@ package com.opennfc.ui.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -30,7 +37,7 @@ import com.opennfc.ui.components.SectionCard
 import com.opennfc.ui.containerFactory
 
 @Composable
-fun CardDetailScreen(container: AppContainer, cardId: Long, modifier: Modifier = Modifier) {
+fun CardDetailScreen(container: AppContainer, cardId: Long, onEditDump: (Long) -> Unit, modifier: Modifier = Modifier) {
     val vm: CardDetailViewModel = viewModel(
         factory = containerFactory(container) { CardDetailViewModel(it.cardRepository, cardId) },
     )
@@ -55,6 +62,18 @@ fun CardDetailScreen(container: AppContainer, cardId: Long, modifier: Modifier =
             TagIdentity.manufacturer(scanned.uid)?.let { KeyValueRow(stringResource(R.string.label_manufacturer), it) }
             TagIdentity.model(scanned.sak, scanned.atqa, null)?.let { KeyValueRow(stringResource(R.string.label_chip), it) }
             if (card.sectorCount > 0) KeyValueRow(stringResource(R.string.label_size), stringResource(R.string.size_value, card.sectorCount, card.sizeBytes))
+        }
+
+        var category by remember(card.id) { mutableStateOf(card.category) }
+        var notes by remember(card.id) { mutableStateOf(card.notes) }
+        SectionCard(stringResource(R.string.section_meta)) {
+            OutlinedTextField(category, { category = it }, label = { Text(stringResource(R.string.field_category)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.field_notes)) }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = { vm.saveMeta(category, notes) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_save_meta)) }
+        }
+
+        if (scanned.blocks.any { it != null }) {
+            OutlinedButton(onClick = { onEditDump(card.id) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_edit_dump)) }
         }
 
         if (scanned.sectorKeys.isNotEmpty()) {

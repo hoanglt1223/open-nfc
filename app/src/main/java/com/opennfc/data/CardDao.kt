@@ -21,6 +21,18 @@ interface CardDao {
     @Query("UPDATE cards SET label = :label WHERE id = :id")
     suspend fun rename(id: Long, label: String)
 
+    @Query("UPDATE cards SET category = :category, notes = :notes WHERE id = :id")
+    suspend fun setMeta(id: Long, category: String, notes: String)
+
+    @Query("UPDATE cards SET blocksHex = :blocksHex WHERE id = :id")
+    suspend fun setBlocks(id: Long, blocksHex: String)
+
+    @Query(
+        "SELECT * FROM cards WHERE label LIKE '%' || :q || '%' OR uidHex LIKE '%' || :q || '%' " +
+            "OR category LIKE '%' || :q || '%' OR notes LIKE '%' || :q || '%' ORDER BY scannedAt DESC",
+    )
+    fun search(q: String): Flow<List<CardEntity>>
+
     @Delete
     suspend fun delete(card: CardEntity)
 }

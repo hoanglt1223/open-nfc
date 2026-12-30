@@ -19,4 +19,9 @@ class CardDetailViewModel(
     init { reload() }
 
     fun reload() = viewModelScope.launch { _card.value = repository.get(cardId) }
+
+    fun saveMeta(category: String, notes: String) = viewModelScope.launch {
+        repository.setMeta(cardId, category, notes)
+        reload()
+    }
 }

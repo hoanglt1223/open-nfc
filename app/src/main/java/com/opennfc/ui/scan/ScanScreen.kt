@@ -36,12 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.opennfc.R
 import com.opennfc.core.Hex
+import com.opennfc.core.SecurityAudit
 import com.opennfc.di.AppContainer
 import com.opennfc.model.ScannedCard
 import com.opennfc.ui.components.HexDump
@@ -117,7 +119,9 @@ private fun ScanPrompt(nfcAvailable: Boolean) {
 private fun ScanResult(card: ScannedCard, savedMatch: ScanViewModel.SavedMatch?, onSave: (String) -> Unit) {
     var label by remember(card.scannedAt) { mutableStateOf("") }
     var showDump by remember(card.scannedAt) { mutableStateOf(false) }
+    val report = remember(card.scannedAt) { SecurityAudit.audit(card) }
 
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     SectionCard(card.cardType.label) {
         savedMatch?.let {
             val suffix = if (it.identical) " " + stringResource(R.string.match_identical) else ""
@@ -151,4 +155,30 @@ private fun ScanResult(card: ScannedCard, savedMatch: ScanViewModel.SavedMatch?,
             if (showDump) HexDump(card.blocks)
         }
     }
+
+        if (card.desfireVersion != null || card.desfireApplications.isNotEmpty()) {
+            SectionCard(stringResource(R.string.sec_desfire_title)) {
+                card.desfireVersion?.let { KeyValueRow(stringResource(R.string.sec_desfire_version), it) }
+                if (card.desfireApplications.isEmpty()) {
+                    KeyValueRow(stringResource(R.string.sec_desfire_apps), stringResource(R.string.sec_desfire_none))
+                } else {
+                    card.desfireApplications.forEach { KeyValueRow(stringResource(R.string.sec_desfire_app), it) }
+                }
+            }
+        }
+
+        SectionCard(stringResource(R.string.sec_security_title)) {
+            report.findings.forEach { FindingRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun FindingRow(finding: SecurityAudit.Finding) {
+    val color = when (finding.level) {
+        SecurityAudit.Level.BAD -> MaterialTheme.colorScheme.error
+        SecurityAudit.Level.WARN -> Color(0xFFFFA000)
+        SecurityAudit.Level.GOOD -> MaterialTheme.colorScheme.primary
+    }
+    Text(finding.message, style = MaterialTheme.typography.bodyMedium, color = color)
 }
